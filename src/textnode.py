@@ -2,10 +2,10 @@ from enum import Enum
 
 
 class TextType(Enum):
-    TEXT_PLAIN = "plain text"
-    TEXT_BOLD = "bold text"
-    TEXT_ITALIC = "italic text"
-    TEXT_CODE = "code text"
+    PLAIN = "plain text"
+    BOLD = "bold text"
+    ITALIC = "italic text"
+    CODE = "code text"
     LINKS = "links"
     IMAGES = "images"
 
