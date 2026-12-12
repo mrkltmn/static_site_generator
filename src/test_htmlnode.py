@@ -51,6 +51,40 @@ class TestParentNode(unittest.TestCase):
             "<div><span><b>grandchild</b></span></div>",
         )
 
+    def test_to_html_with_multiple_children(self):
+        node = ParentNode(
+            "div",
+            [
+                LeafNode("b", "first"),
+                LeafNode("i", "second"),
+            ],
+        )
+
+        self.assertEqual(node.to_html(), "<div><b>first</b><i>second</i></div>")
+
+    def test_to_html_with_parent_props(self):
+        node = ParentNode(
+            "div",
+            [
+                LeafNode("span", "child"),
+            ],
+            props={"class": "note"},
+        )
+
+        self.assertEqual(node.to_html(), "<div class='note'><span>child</span></div>")
+
+    def test_to_html_with_mixed_text_and_tags(self):
+        node = ParentNode(
+            "p",
+            [
+                LeafNode(None, "Hello "),
+                LeafNode("b", "world"),
+                LeafNode(None, "!"),
+            ],
+        )
+
+        self.assertEqual(node.to_html(), "<p>Hello <b>world</b>!</p>")
+
 
 if __name__ == "__main__":
     unittest.main()

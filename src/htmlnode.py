@@ -29,7 +29,9 @@ class HTMLNode:
 
 
 class LeafNode(HTMLNode):
-    def __init__(self, tag: str, value: str, props: dict[str, str] | None = None):
+    def __init__(
+        self, tag: str | None, value: str, props: dict[str, str] | None = None
+    ):
         super().__init__(tag=tag, value=value, children=None, props=props)
 
     def to_html(self) -> str:
