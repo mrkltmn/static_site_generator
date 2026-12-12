@@ -3,12 +3,12 @@ class HTMLNode:
         self,
         tag: str | None = None,
         value: str | None = None,
-        children: list[object] | None = None,
+        children: list["HTMLNode"] | None = None,
         props: dict[str, str] | None = None,
     ) -> None:
         self.tag: str | None = tag
         self.value: str | None = value
-        self.children: list[object] | None = children
+        self.children: list[HTMLNode] | None = children
         self.props: dict[str, str] | None = props
 
     def to_html(self):
@@ -46,3 +46,32 @@ class LeafNode(HTMLNode):
 
     def __repr__(self):
         return f"tag = {self.tag}\nvalue = {self.value}\nprops = {self.props}"
+
+
+class ParentNode(HTMLNode):
+    def __init__(
+        self, tag: str, children: list[HTMLNode], props: dict[str, str] | None = None
+    ):
+        super().__init__(tag=tag, value=None, children=children, props=props)
+
+    def to_html(self) -> str:
+
+        if not self.tag:
+            raise ValueError("No Tag provided")
+
+        if not self.children:
+            raise ValueError("No list of children nodes provided")
+
+        output = f"<{self.tag}"
+
+        if self.props:
+            output += f"{self.props_to_html()}"
+
+        output += ">"
+
+        for child in self.children:
+            output += child.to_html()
+
+        output += f"</{self.tag}>"
+
+        return output
