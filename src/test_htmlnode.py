@@ -1,6 +1,6 @@
 import unittest
 
-from htmlnode import HTMLNode
+from htmlnode import HTMLNode, LeafNode
 
 
 class TestHTMLNode(unittest.TestCase):
@@ -20,8 +20,20 @@ class TestHTMLNode(unittest.TestCase):
         fake_node_1 = HTMLNode()
         fake_node_2 = HTMLNode()
         node = HTMLNode("<span>", None, [fake_node_1, fake_node_2], None)
-        node_text = f"tag = <span>\nvalue = None\nchildren = [{repr(fake_node_1)}, {repr(fake_node_2)}]\nprops = None"
+        node_text = f"tag = <span>\nvalue = None\nchildren = [{fake_node_1!r}, {fake_node_2!r}]\nprops = None"
         self.assertEqual(repr(node), node_text)
+
+
+class TestLeafNode(unittest.TestCase):
+    def test_leaf_to_html_p(self):
+        node = LeafNode("p", "Hello, world!")
+        self.assertEqual(node.to_html(), "<p>Hello, world!</p>")
+
+    def test_leaf_to_html_a(self):
+        node = LeafNode("a", "Click me!", {"href": "https://www.google.com"})
+        self.assertEqual(
+            node.to_html(), "<a href='https://www.google.com'>Click me!</a>"
+        )
 
 
 if __name__ == "__main__":
