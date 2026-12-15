@@ -1,6 +1,7 @@
 import unittest
 
-from textnode import TextNode, TextType
+from CONSTANTS import TextType
+from textnode import TextNode
 
 
 class TestTextNode(unittest.TestCase):

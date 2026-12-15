@@ -1,7 +1,9 @@
 import unittest
 
-from textnode import TextNode, TextType
+from CONSTANTS import BlockType, TextType
+from textnode import TextNode
 from utilities import (
+    block_to_block_type,
     extract_markdown_images,
     extract_markdown_links,
     markdown_to_blocks,
@@ -500,3 +502,83 @@ This is the same paragraph on a new line
                 "- This is a list\n- with items",
             ],
         )
+
+
+class TestBlockToBlockType(unittest.TestCase):
+    def test_type_of_block(self):
+        md = [
+            "1. List",
+            "- Unordered List",
+            "> Quote",
+            "``` code",
+            "# Heading",
+            " paragraph",
+        ]
+
+        test_results = []
+
+        for block in md:
+            test_results.append(block_to_block_type(block))
+
+        correct = [
+            BlockType.ORDERED_LIST,
+            BlockType.UNORDERED_LIST,
+            BlockType.QUOTE,
+            BlockType.CODE,
+            BlockType.HEADING,
+            BlockType.PARAGRAPH,
+        ]
+
+        self.assertEqual(test_results, correct)
+
+    def test_multiple_heading_set(self):
+        md = [
+            "# Heading 1",
+            "## Heading 2",
+            "### Heading 3",
+            "#### Heading 4",
+            "##### Heading 5",
+            "###### Heading 6",
+            "####### Paragraph",
+        ]
+
+        test_results = []
+
+        for block in md:
+            test_results.append(block_to_block_type(block))
+
+        correct = [
+            BlockType.HEADING,
+            BlockType.HEADING,
+            BlockType.HEADING,
+            BlockType.HEADING,
+            BlockType.HEADING,
+            BlockType.HEADING,
+            BlockType.PARAGRAPH,
+        ]
+
+        self.assertEqual(test_results, correct)
+
+    def test_multi_digit_list(self):
+        md = [
+            "1. One",
+            "10. Ten",
+            "100. One Hundred",
+            "3.14 Paragraph",
+            ".env Paragraph",
+        ]
+
+        test_results = []
+
+        for block in md:
+            test_results.append(block_to_block_type(block))
+
+        correct = [
+            BlockType.ORDERED_LIST,
+            BlockType.ORDERED_LIST,
+            BlockType.ORDERED_LIST,
+            BlockType.PARAGRAPH,
+            BlockType.PARAGRAPH,
+        ]
+
+        self.assertEqual(test_results, correct)

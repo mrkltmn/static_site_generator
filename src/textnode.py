@@ -1,15 +1,5 @@
-from enum import Enum
-
+from CONSTANTS import TextType
 from htmlnode import LeafNode
-
-
-class TextType(Enum):
-    TEXT = "plain text"
-    BOLD = "bold text"
-    ITALIC = "italic text"
-    CODE = "code text"
-    LINK = "links"
-    IMAGE = "images"
 
 
 class TextNode:

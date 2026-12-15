@@ -1,6 +1,7 @@
 from multiprocessing import Value
 
-from textnode import TextNode, TextType
+from CONSTANTS import TextType
+from textnode import TextNode
 
 
 def main():

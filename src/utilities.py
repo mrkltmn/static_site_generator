@@ -1,8 +1,8 @@
 import re
 
-from CONSTANTS import IMAGE_PATTERN, LINK_PATTERN
+from CONSTANTS import IMAGE_PATTERN, LINK_PATTERN, BlockType, TextType
 from htmlnode import LeafNode
-from textnode import TextNode, TextType
+from textnode import TextNode
 
 
 # Helper functions
@@ -129,6 +129,22 @@ def text_to_text_nodes(text: str) -> list[TextNode]:
     node_list = split_nodes_delimiter(node_list, "_", TextType.ITALIC)
 
     return node_list
+
+
+def block_to_block_type(block: str) -> BlockType:
+
+    if re.match(r"\d+\. ", block):
+        return BlockType.ORDERED_LIST
+    elif block.startswith("- "):
+        return BlockType.UNORDERED_LIST
+    elif block.startswith("> "):
+        return BlockType.QUOTE
+    elif re.match(r"^```", block):
+        return BlockType.CODE
+    elif re.match(r"^#{1,6} ", block):
+        return BlockType.HEADING
+    else:
+        return BlockType.PARAGRAPH
 
 
 # Translating to HTML Nodes
