@@ -5,6 +5,7 @@ from htmlnode import LeafNode
 from textnode import TextNode, TextType
 
 
+# Helper functions
 def split_nodes_delimiter(
     old_nodes: list[TextNode], delimiter: str, text_type: TextType
 ) -> list[TextNode]:
@@ -99,6 +100,24 @@ def extract_markdown_links(text: str) -> list[tuple]:
     return matches
 
 
+# Move on to handling raw markdown
+
+
+def markdown_to_blocks(markdown) -> list[str]:
+    raw_block_list = markdown.split("\n\n")
+
+    for index, block in enumerate(raw_block_list):
+        raw_block_list[index] = block.strip()
+
+    clean_block_list = []
+
+    for block in raw_block_list:
+        if block:
+            clean_block_list.append(block)
+
+    return clean_block_list
+
+
 def text_to_text_nodes(text: str) -> list[TextNode]:
     raw_text = text
     node_list = [TextNode(raw_text, TextType.TEXT)]
@@ -110,6 +129,9 @@ def text_to_text_nodes(text: str) -> list[TextNode]:
     node_list = split_nodes_delimiter(node_list, "_", TextType.ITALIC)
 
     return node_list
+
+
+# Translating to HTML Nodes
 
 
 def text_node_to_html_node(text_node: TextNode) -> LeafNode:
