@@ -7,6 +7,7 @@ from utilities import (
     split_nodes_delimiter,
     split_nodes_image,
     split_nodes_link,
+    text_to_text_nodes,
 )
 
 
@@ -292,5 +293,106 @@ class TestSplitNodesImage(unittest.TestCase):
                 TextNode("Cat", TextType.IMAGE, "https://example.com/cat.png"),
                 TextNode("Next: ", TextType.TEXT),
                 TextNode("Dog", TextType.IMAGE, "https://example.com/dog.png"),
+            ],
+        )
+
+
+class TestTextToTextNode(unittest.TestCase):
+    def test_basic_test(self):
+        text = "This is **text** with an _italic_ word and a `code block` and an ![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg) and a [link](https://boot.dev)"
+
+        output = text_to_text_nodes(text)
+        intended_result = [
+            TextNode("This is ", TextType.TEXT),
+            TextNode("text", TextType.BOLD),
+            TextNode(" with an ", TextType.TEXT),
+            TextNode("italic", TextType.ITALIC),
+            TextNode(" word and a ", TextType.TEXT),
+            TextNode("code block", TextType.CODE),
+            TextNode(" and an ", TextType.TEXT),
+            TextNode(
+                "obi wan image", TextType.IMAGE, "https://i.imgur.com/fJRm4Vk.jpeg"
+            ),
+            TextNode(" and a ", TextType.TEXT),
+            TextNode("link", TextType.LINK, "https://boot.dev"),
+        ]
+
+        self.assertEqual(output, intended_result)
+
+    def test_plain_text_returns_one_node(self):
+        text = "Just a sentence with no Markdown."
+
+        self.assertEqual(
+            text_to_text_nodes(text),
+            [TextNode(text, TextType.TEXT)],
+        )
+
+    def test_multiple_bold_spans_with_repeated_text(self):
+        text = "same**same** and **again**."
+
+        self.assertEqual(
+            text_to_text_nodes(text),
+            [
+                TextNode("same", TextType.TEXT),
+                TextNode("same", TextType.BOLD),
+                TextNode(" and ", TextType.TEXT),
+                TextNode("again", TextType.BOLD),
+                TextNode(".", TextType.TEXT),
+            ],
+        )
+
+    def test_adjacent_formatted_spans_have_no_empty_text_nodes(self):
+        text = "**bold**_italic_`code`"
+
+        self.assertEqual(
+            text_to_text_nodes(text),
+            [
+                TextNode("bold", TextType.BOLD),
+                TextNode("italic", TextType.ITALIC),
+                TextNode("code", TextType.CODE),
+            ],
+        )
+
+    def test_interleaved_links_and_images_stay_in_source_order(self):
+        text = (
+            "[Home](https://example.com) "
+            "![Cat](https://example.com/cat.png) "
+            "[Docs](https://example.com/docs) "
+            "![Dog](https://example.com/dog.png)."
+        )
+
+        self.assertEqual(
+            text_to_text_nodes(text),
+            [
+                TextNode("Home", TextType.LINK, "https://example.com"),
+                TextNode(" ", TextType.TEXT),
+                TextNode("Cat", TextType.IMAGE, "https://example.com/cat.png"),
+                TextNode(" ", TextType.TEXT),
+                TextNode("Docs", TextType.LINK, "https://example.com/docs"),
+                TextNode(" ", TextType.TEXT),
+                TextNode("Dog", TextType.IMAGE, "https://example.com/dog.png"),
+                TextNode(".", TextType.TEXT),
+            ],
+        )
+
+    def test_empty_image_alt_text_survives_conversion(self):
+        text = "![](https://example.com/logo.png)"
+
+        self.assertEqual(
+            text_to_text_nodes(text),
+            [TextNode("", TextType.IMAGE, "https://example.com/logo.png")],
+        )
+
+    def test_underscore_in_link_url_survives_italic_pass(self):
+        text = "Read [the guide](https://example.com/setup_guide) _first_."
+
+        self.assertEqual(
+            text_to_text_nodes(text),
+            [
+                TextNode("Read ", TextType.TEXT),
+                TextNode("the guide", TextType.LINK, "https://example.com/setup_guide"),
+                TextNode(" ", TextType.TEXT),
+                TextNode("first", TextType.ITALIC),
+                TextNode(".", TextType.TEXT),
             ],
         )

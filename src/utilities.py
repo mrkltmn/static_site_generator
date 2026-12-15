@@ -96,3 +96,16 @@ def extract_markdown_images(text: str) -> list[tuple]:
 def extract_markdown_links(text: str) -> list[tuple]:
     matches = re.findall(LINK_PATTERN, text)
     return matches
+
+
+def text_to_text_nodes(text: str) -> list(TextNode):
+    raw_text = text
+    node_list = [TextNode(raw_text, TextType.TEXT)]
+
+    node_list = split_nodes_delimiter(node_list, "`", TextType.CODE)
+    node_list = split_nodes_image(node_list)
+    node_list = split_nodes_link(node_list)
+    node_list = split_nodes_delimiter(node_list, "**", TextType.BOLD)
+    node_list = split_nodes_delimiter(node_list, "_", TextType.ITALIC)
+
+    return node_list
