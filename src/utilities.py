@@ -98,7 +98,7 @@ def extract_markdown_links(text: str) -> list[tuple]:
     return matches
 
 
-def text_to_text_nodes(text: str) -> list(TextNode):
+def text_to_text_nodes(text: str) -> list[TextNode]:
     raw_text = text
     node_list = [TextNode(raw_text, TextType.TEXT)]
 
