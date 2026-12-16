@@ -354,3 +354,9 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
     to_write = template.replace("{{ Title }}", title).replace("{{ Content }}", html)
 
     dest_absolute.write_text(to_write, encoding="utf-8")
+
+
+def generate_pages_recursive(
+    dir_path_content: str, template_path: str, dest_dir_path: str
+) -> None:
+    raise NotImplementedError

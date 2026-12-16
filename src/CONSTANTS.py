@@ -19,9 +19,9 @@ class BlockType(Enum):
     ORDERED_LIST = "ordered list"
 
 
-LINK_PATTERN = r"(?<!!)\[([^\]]*)\]\((https?:\/\/.+?)\)"
+LINK_PATTERN = r"(?<!!)\[([^\]]*)\]\(((?:https?://|/)[^\s)]+)\)"
 
-IMAGE_PATTERN = r"\!\[([^\]]*)\]\((https?:\/\/.+?)\)"
+IMAGE_PATTERN = r"!\[([^\]]*)\]\(((?:https?://|/)[^\s)]+)\)"
 
 PUBLIC_PATH = "/Users/maltman/Coding/StaticSiteGenerator/public"
 
