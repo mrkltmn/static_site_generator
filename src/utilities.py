@@ -167,7 +167,9 @@ def block_to_block_node(block: str, block_type: BlockType) -> ParentNode:
             text_list = block.split("\n")
             full_list_child_nodes = []
             for text in text_list:
-                text_nodes = block_clean_list_quote(text, r"\d+\.")
+                text_nodes = block_clean_list_quote(text, r"\d+\. ")
+                if not text_nodes:
+                    continue
                 line_child_nodes = []
                 for node in text_nodes:
                     line_child_nodes.append(text_node_to_html_node(node))
@@ -182,7 +184,8 @@ def block_to_block_node(block: str, block_type: BlockType) -> ParentNode:
             for text in text_list:
                 line_child_nodes = []
                 text_nodes = block_clean_list_quote(text, r"- ")
-
+                if not text_nodes:
+                    continue
                 for node in text_nodes:
                     line_child_nodes.append(text_node_to_html_node(node))
 
@@ -195,7 +198,10 @@ def block_to_block_node(block: str, block_type: BlockType) -> ParentNode:
             full_list_child_nodes = []
             for text in text_list:
                 line_child_nodes = []
-                text_nodes = block_clean_list_quote(text, r"> ")
+                text_nodes = block_clean_list_quote(text, r"> ?")
+
+                if not text_nodes:
+                    continue
 
                 for node in text_nodes:
                     line_child_nodes.append(text_node_to_html_node(node))
@@ -349,7 +355,6 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
     html = markdown_to_html_node(source).to_html()
     title = extract_title(from_absolute)
 
-    to_write = template.replace("{{ Title }}", title)
-    to_write = template.replace("{{ Content }}", html)
+    to_write = template.replace("{{ Title }}", title).replace("{{ Content }}", html)
 
     dest_absolute.write_text(to_write, encoding="utf-8")
