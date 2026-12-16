@@ -1,4 +1,7 @@
+import os.path
 import re
+import shutil
+from pathlib import Path
 
 from CONSTANTS import IMAGE_PATTERN, LINK_PATTERN, BlockType, TextType
 from htmlnode import LeafNode, ParentNode
@@ -284,3 +287,32 @@ def markdown_to_html_node(md: str) -> ParentNode:
     div_node = ParentNode("div", children_list)
 
     return div_node
+
+
+# File manipulation helper functions
+
+
+def copy_static_to_public(
+    source_path: str | Path, destination_path: str | Path
+) -> None:
+    source = Path(source_path).absolute()
+    destination = Path(destination_path).absolute()
+
+    if not source.exists():
+        raise ValueError("Source path does not exist. Please create static directory.")
+
+    if destination.exists():
+        shutil.rmtree(destination)
+
+    destination.mkdir()
+
+    source_files = source.iterdir()
+
+    for item in source_files:
+        if item.is_file():
+            file_name = item.name
+            copied_file_name = destination.joinpath(file_name)
+            shutil.copy(item, copied_file_name)
+        elif item.is_dir():
+            new_destination = destination.joinpath(item.name)
+            copy_static_to_public(item, new_destination)

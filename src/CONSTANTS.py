@@ -22,3 +22,7 @@ class BlockType(Enum):
 LINK_PATTERN = r"(?<!!)\[([^\]]*)\]\((https?:\/\/.+?)\)"
 
 IMAGE_PATTERN = r"\!\[([^\]]*)\]\((https?:\/\/.+?)\)"
+
+PUBLIC_PATH = "/Users/maltman/Coding/StaticSiteGenerator/public"
+
+STATIC_PATH = "/Users/maltman/Coding/StaticSiteGenerator/static"

@@ -1,15 +1,12 @@
 from multiprocessing import Value
 
-from CONSTANTS import TextType
+from CONSTANTS import PUBLIC_PATH, STATIC_PATH, TextType
 from textnode import TextNode
+from utilities import copy_static_to_public
 
 
 def main():
-    test_node = TextNode(
-        "This is some anchor text", TextType.LINK, url="https://www.boot.dev"
-    )
-
-    print(test_node)
+    copy_static_to_public(STATIC_PATH, PUBLIC_PATH)
 
 
 main()
