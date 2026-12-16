@@ -1,4 +1,6 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from CONSTANTS import BlockType, TextType
 from textnode import TextNode
@@ -6,6 +8,7 @@ from utilities import (
     block_to_block_type,
     extract_markdown_images,
     extract_markdown_links,
+    extract_title,
     markdown_to_blocks,
     markdown_to_html_node,
     split_nodes_delimiter,
@@ -617,3 +620,38 @@ the **same** even with inline stuff
             html,
             "<div><pre><code>This is text that _should_ remain\nthe **same** even with inline stuff\n</code></pre></div>",
         )
+
+
+class TestExtractTitle(unittest.TestCase):
+    def setUp(self):
+        temp_dir = TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        self.markdown_path = Path(temp_dir.name) / "index.md"
+
+    def test_extracts_title_without_trailing_newline(self):
+        self.markdown_path.write_text("# My site", encoding="utf-8")
+
+        self.assertEqual(extract_title(self.markdown_path), "My site")
+
+    def test_extracts_title_after_leading_blank_line(self):
+        self.markdown_path.write_text(
+            "\n# My site\n\nSome body text.\n", encoding="utf-8"
+        )
+
+        self.assertEqual(extract_title(self.markdown_path), "My site")
+
+    def test_returns_first_h1_and_skips_h2(self):
+        self.markdown_path.write_text(
+            "## Introduction\n\n# First title\n\n# Second title\n",
+            encoding="utf-8",
+        )
+
+        self.assertEqual(extract_title(self.markdown_path), "First title")
+
+    def test_raises_when_there_is_no_h1(self):
+        self.markdown_path.write_text(
+            "## A subheading\n\nSome body text.\n", encoding="utf-8"
+        )
+
+        with self.assertRaises(ValueError):
+            extract_title(self.markdown_path)

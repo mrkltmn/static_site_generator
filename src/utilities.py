@@ -1,7 +1,7 @@
-import os.path
 import re
 import shutil
 from pathlib import Path
+from ssl import ALERT_DESCRIPTION_DECOMPRESSION_FAILURE
 
 from CONSTANTS import IMAGE_PATTERN, LINK_PATTERN, BlockType, TextType
 from htmlnode import LeafNode, ParentNode
@@ -316,3 +316,17 @@ def copy_static_to_public(
         elif item.is_dir():
             new_destination = destination.joinpath(item.name)
             copy_static_to_public(item, new_destination)
+
+
+def extract_title(markdown: Path) -> str:
+
+    with open(markdown) as file:
+        file_text = file.read()
+        pattern = r"^# (.+)$"
+        match = re.search(pattern, file_text, flags=re.MULTILINE)
+        if match:
+            title: str = match.group(1)
+        else:
+            raise ValueError("No Title Heading")
+
+    return title
