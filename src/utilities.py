@@ -194,21 +194,17 @@ def block_to_block_node(block: str, block_type: BlockType) -> ParentNode:
             return ParentNode("ul", full_list_child_nodes)
 
         case BlockType.QUOTE:
-            text_list = block.split("\n")
-            full_list_child_nodes = []
-            for text in text_list:
-                line_child_nodes = []
-                text_nodes = block_clean_list_quote(text, r"> ?")
-
-                if not text_nodes:
-                    continue
-
-                for node in text_nodes:
-                    line_child_nodes.append(text_node_to_html_node(node))
-
-                full_list_child_nodes.append(ParentNode("p", line_child_nodes))
-
-            return ParentNode("quote", full_list_child_nodes)
+            quote_lines = [
+                re.sub(r"^> ?", "", line).strip() for line in block.splitlines()
+            ]
+            quote_text = " ".join(line for line in quote_lines if line)
+            return ParentNode(
+                "blockquote",
+                [
+                    text_node_to_html_node(node)
+                    for node in text_to_text_nodes(quote_text)
+                ],
+            )
 
         case BlockType.HEADING:
             full_list_child_nodes = []
