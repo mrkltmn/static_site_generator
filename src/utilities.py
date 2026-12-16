@@ -1,7 +1,7 @@
 import re
 
 from CONSTANTS import IMAGE_PATTERN, LINK_PATTERN, BlockType, TextType
-from htmlnode import LeafNode
+from htmlnode import LeafNode, ParentNode
 from textnode import TextNode
 
 
@@ -100,7 +100,7 @@ def extract_markdown_links(text: str) -> list[tuple]:
     return matches
 
 
-# Move on to handling raw markdown
+# Handling raw markdown
 
 
 def markdown_to_blocks(markdown) -> list[str]:
@@ -147,6 +147,102 @@ def block_to_block_type(block: str) -> BlockType:
         return BlockType.PARAGRAPH
 
 
+def block_clean_list_quote(text: str, prefix: str) -> list[TextNode]:
+    bullet = re.match(prefix, text)
+    adjusted_text = text
+    if bullet:
+        adjusted_text = text.removeprefix(bullet.group(0))
+
+    text_nodes = text_to_text_nodes(adjusted_text)
+    return text_nodes
+
+
+def block_to_block_node(block: str, block_type: BlockType) -> ParentNode:
+
+    match block_type:
+        case BlockType.ORDERED_LIST:
+            text_list = block.split("\n")
+            full_list_child_nodes = []
+            for text in text_list:
+                text_nodes = block_clean_list_quote(text, r"\d+\.")
+                line_child_nodes = []
+                for node in text_nodes:
+                    line_child_nodes.append(text_node_to_html_node(node))
+
+                full_list_child_nodes.append(ParentNode("li", line_child_nodes))
+
+            return ParentNode("ol", full_list_child_nodes)
+
+        case BlockType.UNORDERED_LIST:
+            text_list = block.split("\n")
+            full_list_child_nodes = []
+            for text in text_list:
+                line_child_nodes = []
+                text_nodes = block_clean_list_quote(text, r"- ")
+
+                for node in text_nodes:
+                    line_child_nodes.append(text_node_to_html_node(node))
+
+                full_list_child_nodes.append(ParentNode("li", line_child_nodes))
+
+            return ParentNode("ul", full_list_child_nodes)
+
+        case BlockType.QUOTE:
+            text_list = block.split("\n")
+            full_list_child_nodes = []
+            for text in text_list:
+                line_child_nodes = []
+                text_nodes = block_clean_list_quote(text, r"> ")
+
+                for node in text_nodes:
+                    line_child_nodes.append(text_node_to_html_node(node))
+
+                full_list_child_nodes.append(ParentNode("p", line_child_nodes))
+
+            return ParentNode("quote", full_list_child_nodes)
+
+        case BlockType.HEADING:
+            full_list_child_nodes = []
+
+            # Count number of # symbols to determine heading level
+            prefix = re.match(r"^#{1,6} ", block)
+            if prefix:
+                count = prefix.group(0).count("#")
+            else:
+                raise Exception("Heading Markdown is Malformed")
+
+            clean_text = block[prefix.end() :]
+            text_nodes = text_to_text_nodes(clean_text)
+
+            for node in text_nodes:
+                full_list_child_nodes.append(text_node_to_html_node(node))
+
+            return ParentNode(f"h{count}", full_list_child_nodes)
+
+        case BlockType.CODE:
+            front_backticks = re.match(r"(`{3}\n)", block)
+            end_backticks = re.search(r"(?<=\n)`{3}\Z", block)
+
+            if front_backticks and end_backticks:
+                text = block[front_backticks.end() : end_backticks.start()]
+            else:
+                raise Exception("Missing backticks at either front or end of code")
+
+            node = TextNode(text, TextType.CODE)
+            node = text_node_to_html_node(node)
+
+            return ParentNode("pre", [node])
+
+        case _:
+            full_list_child_nodes = []
+            updated_block = block.replace("\n", " ")
+            text_nodes = text_to_text_nodes(updated_block)
+            for node in text_nodes:
+                full_list_child_nodes.append(text_node_to_html_node(node))
+
+            return ParentNode("p", full_list_child_nodes)
+
+
 # Translating to HTML Nodes
 
 
@@ -173,3 +269,18 @@ def text_node_to_html_node(text_node: TextNode) -> LeafNode:
             raise ValueError(
                 "Not a proper tag or tag is not recognized by the available enum values"
             )
+
+
+def markdown_to_html_node(md: str) -> ParentNode:
+    # Create ultimate parent node that will be a <div>
+    children_list = []
+    md_blocks = markdown_to_blocks(md)
+    for block in md_blocks:
+        block_type = block_to_block_type(block)
+        block_node = block_to_block_node(block, block_type)
+
+        children_list.append(block_node)
+
+    div_node = ParentNode("div", children_list)
+
+    return div_node
