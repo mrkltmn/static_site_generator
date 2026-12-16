@@ -330,3 +330,26 @@ def extract_title(markdown: Path) -> str:
             raise ValueError("No Title Heading")
 
     return title
+
+
+def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+
+    print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+
+    from_absolute = Path(from_path).absolute()
+    template_absolute = Path(template_path).absolute()
+    dest_absolute = Path(dest_path).absolute()
+
+    with open(from_absolute) as f:
+        source = f.read()
+
+    with open(template_absolute) as t:
+        template = t.read()
+
+    html = markdown_to_html_node(source).to_html()
+    title = extract_title(from_absolute)
+
+    to_write = template.replace("{{ Title }}", title)
+    to_write = template.replace("{{ Content }}", html)
+
+    dest_absolute.write_text(to_write, encoding="utf-8")
