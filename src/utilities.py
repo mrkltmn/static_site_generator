@@ -334,7 +334,9 @@ def extract_title(markdown: Path) -> str:
     return title
 
 
-def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+def generate_page(
+    from_path: str | Path, template_path: str | Path, dest_path: str | Path
+) -> None:
 
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
@@ -357,6 +359,23 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
 
 
 def generate_pages_recursive(
-    dir_path_content: str, template_path: str, dest_dir_path: str
+    dir_path_content: str | Path, template_path: str | Path, dest_dir_path: str | Path
 ) -> None:
-    raise NotImplementedError
+    source = Path(dir_path_content).absolute()
+    destination = Path(dest_dir_path).absolute()
+
+    if not source.exists():
+        raise ValueError("Source path does not exist. Please create static directory.")
+
+    if not destination.exists():
+        destination.mkdir()
+
+    source_files = source.iterdir()
+
+    for item in source_files:
+        if item.is_file() and item.suffix == ".md":
+            destination_file_name = (destination / item.name).with_suffix(".html")
+            generate_page(item, template_path, destination_file_name)
+        elif item.is_dir():
+            new_destination = destination.joinpath(item.name)
+            generate_pages_recursive(item, template_path, new_destination)

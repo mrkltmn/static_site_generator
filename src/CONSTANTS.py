@@ -19,7 +19,7 @@ class BlockType(Enum):
     ORDERED_LIST = "ordered list"
 
 
-LINK_PATTERN = r"(?<!!)\[([^\]]*)\]\(((?:https?://|/)[^\s)]+)\)"
+LINK_PATTERN = r"(?<!!)\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)"
 
 IMAGE_PATTERN = r"!\[([^\]]*)\]\(((?:https?://|/)[^\s)]+)\)"
 
