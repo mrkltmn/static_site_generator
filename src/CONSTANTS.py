@@ -23,6 +23,6 @@ LINK_PATTERN = r"(?<!!)\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)"
 
 IMAGE_PATTERN = r"!\[([^\]]*)\]\(((?:https?://|/)[^\s)]+)\)"
 
-PUBLIC_PATH = "/Users/maltman/Coding/StaticSiteGenerator/public"
+PUBLIC_PATH = "/Users/maltman/Coding/StaticSiteGenerator/docs"
 
 STATIC_PATH = "/Users/maltman/Coding/StaticSiteGenerator/static"

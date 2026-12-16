@@ -335,7 +335,10 @@ def extract_title(markdown: Path) -> str:
 
 
 def generate_page(
-    from_path: str | Path, template_path: str | Path, dest_path: str | Path
+    from_path: str | Path,
+    template_path: str | Path,
+    dest_path: str | Path,
+    base_path: str = "/",
 ) -> None:
 
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
@@ -353,13 +356,23 @@ def generate_page(
     html = markdown_to_html_node(source).to_html()
     title = extract_title(from_absolute)
 
-    to_write = template.replace("{{ Title }}", title).replace("{{ Content }}", html)
+    to_write = (
+        template.replace("{{ Title }}", title)
+        .replace("{{ Content }}", html)
+        .replace('href="/', f'href="{base_path}')
+        .replace('src="/', f'src="{base_path}')
+        .replace("href='/", f"href='{base_path}")
+        .replace("src='/", f"src='{base_path}")
+    )
 
     dest_absolute.write_text(to_write, encoding="utf-8")
 
 
 def generate_pages_recursive(
-    dir_path_content: str | Path, template_path: str | Path, dest_dir_path: str | Path
+    dir_path_content: str | Path,
+    template_path: str | Path,
+    dest_dir_path: str | Path,
+    base_path: str = "/",
 ) -> None:
     source = Path(dir_path_content).absolute()
     destination = Path(dest_dir_path).absolute()
@@ -375,7 +388,7 @@ def generate_pages_recursive(
     for item in source_files:
         if item.is_file() and item.suffix == ".md":
             destination_file_name = (destination / item.name).with_suffix(".html")
-            generate_page(item, template_path, destination_file_name)
+            generate_page(item, template_path, destination_file_name, base_path)
         elif item.is_dir():
             new_destination = destination.joinpath(item.name)
-            generate_pages_recursive(item, template_path, new_destination)
+            generate_pages_recursive(item, template_path, new_destination, base_path)
